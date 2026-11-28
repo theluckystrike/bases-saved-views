@@ -1,0 +1,25 @@
+{
+	"id": "bases-saved-views",
+	"name": "Bases Saved Views",
+	"version": "1.0.0",
+	"changes": [],
+	"tip": "Assign a hotkey to Open Bases view switcher in Hotkeys settings to jump to any named .base view or insert its embed in two keystrokes.",
+	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Saved Views is one of over 170 small plugins that I make. Thank you for using it with your Bases.",
+	"related": [
+		{
+			"id": "bases-view-tabs",
+			"name": "Bases View Tabs",
+			"blurb": "Show a tab bar for the views inside each open Base."
+		},
+		{
+			"id": "bases-filter-switches",
+			"name": "Bases Filter Switches",
+			"blurb": "Turn saved Bases filters on or off with switches."
+		},
+		{
+			"id": "bases-view-checkpoints",
+			"name": "Bases View Checkpoints",
+			"blurb": "Save a Bases view setup and restore it after temporary changes."
+		}
+	]
+}

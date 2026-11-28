@@ -1,0 +1,11 @@
+{
+	"id": "bases-saved-views",
+	"name": "Bases Saved Views",
+	"version": "1.0.0",
+	"minAppVersion": "1.13.4",
+	"description": "Switch, bookmark, inspect, and embed named views across every .base file, with reusable view presets and atomic YAML updates.",
+	"author": "Michael Lip",
+	"authorUrl": "https://github.com/theluckystrike",
+	"fundingUrl": "https://github.com/sponsors/theluckystrike",
+	"isDesktopOnly": false
+}

@@ -1,0 +1,18 @@
+views:
+  - type: list
+    name: Currently reading
+    filters:
+      and:
+        - status == "reading"
+    order:
+      - file.name
+      - author
+  - type: table
+    name: Finished books
+    order:
+      - file.name
+      - author
+      - rating
+    sort:
+      - property: rating
+        direction: DESC

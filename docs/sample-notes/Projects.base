@@ -1,0 +1,34 @@
+# Project tracker views
+filters:
+  and:
+    - file.inFolder("Projects")
+views:
+  - type: table
+    name: Active sprint
+    filters:
+      and:
+        - status != "done"
+        - priority >= 2
+    order:
+      - file.name
+      - status
+      - priority
+      - due
+    sort:
+      - property: priority
+        direction: DESC
+  - type: cards
+    name: Release board
+    order:
+      - file.name
+      - status
+      - due
+  - type: table
+    name: Needs review
+    filters:
+      and:
+        - status == "review"
+    order:
+      - file.name
+      - assignee
+      - due

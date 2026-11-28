@@ -1,0 +1,56 @@
+[
+	{
+		"feature": "view-switcher",
+		"caption": "Fuzzy quick-switcher listing all .base views across the vault with bookmark stars and the live view inspector.",
+		"note": "Dashboard.md",
+		"commands": ["bases-saved-views:open-view-switcher"],
+		"eval": "const star = document.querySelector('.bsv-star-btn'); if (star && !star.classList.contains('is-starred')) star.click(); true;",
+		"wait": 800,
+		"after": "document.querySelector('.modal-close-button')?.click(); true;"
+	},
+	{
+		"feature": "embed-insert",
+		"caption": "A note displaying an inserted ![[Projects.base#Active sprint]] embed.",
+		"note": "Dashboard.md",
+		"wait": 800
+	},
+	{
+		"feature": "settings-pro",
+		"caption": "Plugin settings showing embed options, saved view presets, and the NoteMods Pro value card.",
+		"note": "Dashboard.md",
+		"eval": "app.setting.open(); app.setting.openTabById('bases-saved-views'); true;",
+		"wait": 800,
+		"after": "app.setting.close(); true;"
+	},
+	{
+		"feature": "what-pro-demos",
+		"caption": "Interactive What Pro adds demos for YAML diff preset injection, duplicate-view detection, and catalog export.",
+		"note": "Dashboard.md",
+		"eval": "app.plugins.plugins['bases-saved-views']?.openWhatPro(); true;",
+		"wait": 800,
+		"after": "document.querySelector('.modal-close-button')?.click(); true;"
+	},
+	{
+		"feature": "walkthrough",
+		"caption": "Opening the Bases view switcher, filtering views, inspecting rules, and opening Settings.",
+		"frames": [
+			{
+				"note": "Dashboard.md",
+				"hold": 800
+			},
+			{
+				"commands": ["bases-saved-views:open-view-switcher"],
+				"hold": 1000
+			},
+			{
+				"eval": "const input = document.querySelector('.bsv-search-input'); if (input) { input.value = 'sprint'; input.dispatchEvent(new Event('input', { bubbles: true })); } true;",
+				"hold": 1100
+			},
+			{
+				"eval": "document.querySelector('.modal-close-button')?.click(); app.setting.open(); app.setting.openTabById('bases-saved-views'); true;",
+				"hold": 1200
+			}
+		],
+		"after": "app.setting.close(); true;"
+	}
+]
