@@ -170,11 +170,19 @@ describe('rankViews fuzzy search', () => {
 		expect(injected.after).not.toContain('NOT(');
 	});
 
-	it('matches on column names and view types', () => {
+	it('matches on column names, groupBy properties, and view types', () => {
 		const byCol = rankViews(all, 'author', new Set());
 		expect(byCol.map((r) => r.view.name)).toEqual(['Active reading']);
 		const byType = rankViews(all, 'cards', new Set());
 		expect(byType.map((r) => r.view.name)).toEqual(['Release board']);
+
+		const groupedOnly = parseBaseFile(
+			'Grouped.base',
+			'\ufeffviews:\n  - type: table\n    name: Team board\n    groupBy:\n      property: department\n      direction: ASC\n',
+		);
+		expect(groupedOnly.views).toHaveLength(1);
+		const byGroup = rankViews(groupedOnly.views, 'department', new Set());
+		expect(byGroup.map((r) => r.view.name)).toEqual(['Team board']);
 	});
 });
 
@@ -182,6 +190,12 @@ describe('buildBaseEmbedLink', () => {
 	it('uses shortest unique path and disambiguates duplicate basenames', () => {
 		expect(
 			buildBaseEmbedLink('Work/Projects.base', 'Active work', ['Work/Projects.base', 'Books.base']),
+		).toBe('![[Projects.base#Active work]]');
+		expect(
+			buildBaseEmbedLink('Work/Projects.base', 'Active work', [
+				'Work/Projects.base',
+				'Work/Projects.base',
+			]),
 		).toBe('![[Projects.base#Active work]]');
 		expect(
 			buildBaseEmbedLink('Work/Projects.base', 'Active work', [

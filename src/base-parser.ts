@@ -265,7 +265,7 @@ export function locateViewSpans(content: string): {
 	itemIndent: string | null;
 	spans: ViewLineSpan[];
 } {
-	const lines = content.split(/\r?\n/);
+	const lines = content.replace(/^\ufeff/, '').split(/\r?\n/);
 	let viewsKeyLine = -1;
 	let isEmptyInline = false;
 
@@ -351,7 +351,7 @@ export function locateViewSpans(content: string): {
  * top-level `filters:`, `views:` items with `type`, `name`, `order`, `sort`, `filters`, `groupBy`, `limit`.
  */
 export function fallbackParseBaseYaml(content: string): Record<string, unknown> {
-	const lines = content.split(/\r?\n/);
+	const lines = content.replace(/^\ufeff/, '').split(/\r?\n/);
 	const result: Record<string, unknown> = {};
 	const baseFilters: string[] = [];
 
@@ -611,13 +611,13 @@ export function buildBaseEmbedLink(
 
 	let ambiguous = false;
 	if (!useFullPath && allBasePaths.length > 1) {
-		let matches = 0;
+		const distinctPaths = new Set<string>();
 		for (const other of allBasePaths) {
 			const norm = other.replace(/\\/g, '/').replace(/^\/+/, '');
 			const otherFile = norm.includes('/') ? norm.slice(norm.lastIndexOf('/') + 1) : norm;
 			if (otherFile.toLowerCase() === lowerFile) {
-				matches += 1;
-				if (matches > 1) {
+				distinctPaths.add(norm.toLowerCase());
+				if (distinctPaths.size > 1) {
 					ambiguous = true;
 					break;
 				}
@@ -701,8 +701,9 @@ export function rankViews(
 			const pathScore = fuzzyScoreText(token, view.basePath) * 0.9;
 			const typeScore = fuzzyScoreText(token, view.type) * 0.85;
 			const colScore = view.columns.reduce((acc, col) => Math.max(acc, fuzzyScoreText(token, col)), 0) * 0.7;
+			const groupScore = view.groupBy ? fuzzyScoreText(token, view.groupBy) * 0.65 : 0;
 			const filterScore = fuzzyScoreText(token, filterText) * 0.6;
-			const best = Math.max(nameScore, baseScore, pathScore, typeScore, colScore, filterScore);
+			const best = Math.max(nameScore, baseScore, pathScore, typeScore, colScore, groupScore, filterScore);
 			if (best <= 0) {
 				matchedAll = false;
 				break;

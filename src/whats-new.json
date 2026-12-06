@@ -1,8 +1,12 @@
 {
 	"id": "bases-saved-views",
 	"name": "Bases Saved Views",
-	"version": "1.0.0",
-	"changes": [],
+	"version": "1.1.0",
+	"changes": [
+		"Added groupBy property matching to fuzzy view search so grouped views are easier to find.",
+		"Stripped leading UTF-8 BOM markers when parsing .base files created on Windows.",
+		"Deduplicated vault base paths during embed link disambiguation to avoid unnecessary full paths."
+	],
 	"tip": "Assign a hotkey to Open Bases view switcher in Hotkeys settings to jump to any named .base view or insert its embed in two keystrokes.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Saved Views is one of over 170 small plugins that I make. Thank you for using it with your Bases.",
 	"related": [
