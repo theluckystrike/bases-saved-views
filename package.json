@@ -1,6 +1,6 @@
 {
   "name": "bases-saved-views",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Switch, bookmark, inspect, and embed named views across every .base file, with reusable view presets and atomic YAML updates.",
   "main": "main.js",

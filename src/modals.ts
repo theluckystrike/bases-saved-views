@@ -49,6 +49,7 @@ export class BasesViewSwitcherModal extends Modal {
 	private countEl: HTMLElement | null = null;
 	private listEl: HTMLElement | null = null;
 	private inspectorEl: HTMLElement | null = null;
+	private isClosed = false;
 
 	constructor(app: App, plugin: BasesSavedViewsPlugin, options: SwitcherModalOptions = {}) {
 		super(app);
@@ -58,6 +59,7 @@ export class BasesViewSwitcherModal extends Modal {
 	}
 
 	onOpen(): void {
+		this.isClosed = false;
 		this.modalEl.addClass('bsv-modal', 'bsv-switcher-modal');
 		this.setTitle(this.embedMode ? 'Insert Bases view embed' : 'Bases view switcher');
 		const { contentEl } = this;
@@ -68,26 +70,44 @@ export class BasesViewSwitcherModal extends Modal {
 			type: 'search',
 			cls: 'bsv-search-input',
 			placeholder: 'Filter views by name, base file, type, column, or filter...',
-			attr: { 'aria-label': 'Filter Bases views' },
+			attr: {
+				'aria-label': 'Filter Bases views',
+				'aria-controls': 'bsv-view-listbox',
+			},
 		});
 
 		this.favToggleBtn = toolbar.createEl('button', {
 			type: 'button',
 			cls: 'bsv-fav-filter-btn',
 			text: 'Favorites',
+			attr: { 'aria-pressed': this.favoritesOnly ? 'true' : 'false' },
 		});
 		this.favToggleBtn.toggleClass('is-active', this.favoritesOnly);
 		this.favToggleBtn.addEventListener('click', () => {
 			this.favoritesOnly = !this.favoritesOnly;
 			this.favToggleBtn?.toggleClass('is-active', this.favoritesOnly);
+			this.favToggleBtn?.setAttr('aria-pressed', this.favoritesOnly ? 'true' : 'false');
 			this.updateList();
 		});
 
-		this.countEl = contentEl.createDiv({ cls: 'bsv-status-line' });
+		this.countEl = contentEl.createDiv({
+			cls: 'bsv-status-line',
+			attr: { role: 'status', 'aria-live': 'polite' },
+		});
 
 		const split = contentEl.createDiv({ cls: 'bsv-split' });
-		this.listEl = split.createDiv({ cls: 'bsv-view-list', attr: { role: 'listbox' } });
-		this.inspectorEl = split.createDiv({ cls: 'bsv-inspector' });
+		this.listEl = split.createDiv({
+			cls: 'bsv-view-list',
+			attr: {
+				id: 'bsv-view-listbox',
+				role: 'listbox',
+				'aria-label': 'Matching Bases views',
+			},
+		});
+		this.inspectorEl = split.createDiv({
+			cls: 'bsv-inspector',
+			attr: { role: 'region', 'aria-label': 'Selected view inspector' },
+		});
 
 		this.searchInputEl.addEventListener('input', () => {
 			this.query = this.searchInputEl?.value ?? '';
@@ -103,6 +123,16 @@ export class BasesViewSwitcherModal extends Modal {
 			} else if (e.key === 'ArrowUp') {
 				e.preventDefault();
 				this.moveSelection(-1);
+			} else if (e.key === 'Home' && this.filtered.length > 0) {
+				e.preventDefault();
+				this.selectedIndex = 0;
+				this.renderList();
+				this.renderInspector();
+			} else if (e.key === 'End' && this.filtered.length > 0) {
+				e.preventDefault();
+				this.selectedIndex = this.filtered.length - 1;
+				this.renderList();
+				this.renderInspector();
 			} else if (e.key === 'Enter') {
 				e.preventDefault();
 				const item = this.filtered[this.selectedIndex];
@@ -120,14 +150,27 @@ export class BasesViewSwitcherModal extends Modal {
 	}
 
 	onClose(): void {
+		this.isClosed = true;
+		this.searchInputEl = null;
+		this.favToggleBtn = null;
+		this.countEl = null;
+		this.listEl = null;
+		this.inspectorEl = null;
+		this.modalEl.removeClass('bsv-modal', 'bsv-switcher-modal');
 		this.contentEl.empty();
 	}
 
 	private async loadViews(): Promise<void> {
-		const index = await this.plugin.getAllBaseIndexes();
-		this.allBasePaths = index.map((b) => b.path);
-		this.allViews = index.flatMap((b) => b.views);
-		this.updateList();
+		try {
+			const index = await this.plugin.getAllBaseIndexes();
+			if (this.isClosed) return;
+			this.allBasePaths = index.map((b) => b.path);
+			this.allViews = index.flatMap((b) => b.views);
+			this.updateList();
+		} catch {
+			if (this.isClosed) return;
+			this.countEl?.setText('Unable to load .base views right now.');
+		}
 	}
 
 	private moveSelection(delta: number): void {
@@ -176,10 +219,15 @@ export class BasesViewSwitcherModal extends Modal {
 
 		this.filtered.forEach((ranked, idx) => {
 			const { view, bookmarked } = ranked;
+			const optionId = `bsv-view-option-${idx}`;
+			const isSelected = idx === this.selectedIndex;
 			const row = this.listEl!.createDiv({
-				cls: idx === this.selectedIndex ? 'bsv-view-item is-selected' : 'bsv-view-item',
-				attr: { role: 'option', 'aria-selected': idx === this.selectedIndex ? 'true' : 'false' },
+				cls: isSelected ? 'bsv-view-item is-selected' : 'bsv-view-item',
+				attr: { id: optionId, role: 'option', 'aria-selected': isSelected ? 'true' : 'false' },
 			});
+			if (isSelected) {
+				this.searchInputEl?.setAttr('aria-activedescendant', optionId);
+			}
 
 			const starBtn = row.createEl('button', {
 				type: 'button',

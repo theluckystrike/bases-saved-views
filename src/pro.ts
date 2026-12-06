@@ -33,7 +33,8 @@ export const SPONSORS: SponsorsConfig = {
 export const PRO_UI = {
 	proSummary:
 		'Pro adds reusable saved view presets and cloning with dry-run YAML diff and 1-click Undo, cross-base duplicate view detection, and Markdown or JSON view catalog export.',
-	priceText: 'Sponsor $9 a month, or $29 once. When you have paid $29 in total, Pro stays on.',
+	priceText:
+		'Sponsor $29 once for lifetime Pro or $9/mo (cancel anytime) across 278+ NoteMods plugins. When you have paid $29 in total, Pro stays on.',
 };
 
 export const PRESET_PRO_LEAD = `Saved view presets, cloning, and atomic ${YAML_LABEL} injection are ${PRO_LABEL} features.`;
